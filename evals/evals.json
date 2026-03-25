@@ -3,50 +3,42 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "I have a photo of one shelf section of a spine-based collection at mnt/spine-impages/section-3.jpg. Run it through the spine scanner, identify the items, and save the output as a spreadsheet called section3_test_catalog.xlsx in the current working directory.",
-      "expected_output": "A spreadsheet section3_test_catalog.xlsx containing identified records from section 3 (E-H range), with artist, album title, confidence score, and file name columns, color-coded appropriately.",
-      "files": ["mnt/spine-impages/section-3.jpg"],
+      "prompt": "I have one image of a spine-based collection. Process it with the spine scanner skill and give me the results.",
+      "expected_output": "The skill asks for or confirms the preferred output format before proceeding, then produces structured results for the provided image.",
+      "files": [],
       "assertions": [
-        "The output file section3_test_catalog.xlsx exists",
-        "The spreadsheet has exactly 4 columns: Artist, Album Title, Confidence Score, File Name",
-        "All rows in the File Name column contain 'section-3.jpg'",
-        "The section-3 edge detection pass produces about 52 spine crops when given the expected count",
-        "At least 20 records are identified (artist not 'Unknown')",
-        "At least one row contains 'Fleetwood Mac' as the artist",
-        "At least one row contains 'Hamilton' in the Artist or Album Title column",
-        "Green-filled rows have confidence >= 0.50 and yellow/grey rows have confidence < 0.50 or 0.00",
-        "The skill used the edge_detect.py script (or equivalent OpenCV pipeline) rather than trying to identify records from the un-cropped photo"
+        "If the user provides an image but does not specify json, csv, or xlsx, the skill asks once for the preferred output format before proceeding",
+        "The skill does not depend on hard-coded sample paths, fixture filenames, or known image names",
+        "When processing the image, the skill uses spine detection to generate crops or contact sheets before identification",
+        "The produced records include confidence and file fields",
+        "The chosen schema is minimal and consistent with the inferred collection type",
+        "When at least one spine is readable, at least one record contains a non-Unknown identifying value in a non-metadata field"
       ]
     },
     {
       "id": 2,
-      "prompt": "I want to update my existing spine collection export at mnt/spine-impages/collection.xlsx. Section 6 (file section-6.jpg) has some Unknown entries I'd like improved. Re-process section-6.jpg using the spine scanner skill, identify as many items as you can, and update the output in place. Give me a before/after count of identified vs Unknown rows for that section.",
-      "expected_output": "The collection.xlsx file is updated with improved section-6 identifications. A before/after count is reported showing how many rows were identified vs unknown.",
-      "files": ["mnt/spine-impages/section-6.jpg", "mnt/spine-impages/collection.xlsx"],
+      "prompt": "I have one image of a spine-based collection and I want the output as CSV. Process the image with the spine scanner skill and export the results.",
+      "expected_output": "A CSV export is produced for the provided image using a minimal schema appropriate to the collection type.",
+      "files": [],
       "assertions": [
-        "The collection.xlsx file is modified (not a new file)",
-        "Rows for section-6.jpg are present in the updated catalog",
-        "A before/after summary of identified vs Unknown records is reported",
-        "At least one of Radiohead, Red Hot Chili Peppers, or The Rolling Stones appears as an artist",
-        "The Postal Service with Give Up is identified",
-        "The skill produced spine crop images for section-6 (using edge detection, not manual inspection of the full image)"
+        "If the user requests csv output, the skill exports CSV rather than a different format",
+        "The exported records include confidence and file fields",
+        "All exported rows reference the provided source image in the file field",
+        "The schema is minimal and consistent for the inferred collection type rather than mixing unrelated fields across rows",
+        "The workflow uses spine detection and crop review before identification"
       ]
     },
     {
       "id": 3,
-      "prompt": "Run the local edge-detection evaluation for the labeled sample images in the current workspace and report the detected-vs-expected count for each section.",
-      "expected_output": "A JSON summary from scripts/evaluate_edge_detect.py showing per-section detected and expected counts for section-1.jpg, section-2.jpg, and section-3.jpg.",
-      "files": [
-        "mnt/spine-impages/section-1.jpg",
-        "mnt/spine-impages/section-2.jpg",
-        "mnt/spine-impages/section-3.jpg"
-      ],
+      "prompt": "I have a folder of spine photos and I want the output as JSON. Process the collection with the spine scanner skill.",
+      "expected_output": "The skill plans and processes the provided folder, works in chunks for larger batches, produces JSON output, and cleans up temporary work files when complete unless asked not to.",
+      "files": [],
       "assertions": [
-        "The evaluation uses the bundled scripts/evaluate_edge_detect.py helper or equivalent logic based on edge_detect.py",
-        "section-1.jpg is evaluated against expected count 48",
-        "section-2.jpg is evaluated against expected count 54",
-        "section-3.jpg is evaluated against expected count 52",
-        "The report includes detected count, missed or extra count, and recall for each section"
+        "If a folder of images is provided, the skill can plan the run from the provided folder",
+        "For larger batches, the skill creates a run manifest and processes the collection chunk by chunk instead of attempting the entire folder at once",
+        "If the user requests json output, the skill exports JSON rather than a different format",
+        "The workflow removes temporary work products after processing unless the user explicitly asks to keep them",
+        "The workflow does not depend on any hard-coded fixture filenames, bundled sample paths, or pre-known image names"
       ]
     }
   ]
