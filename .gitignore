@@ -1,0 +1,6 @@
+.venv/
+.venv-*/
+__pycache__/
+spines/
+collection.xlsx
+collection-records.json

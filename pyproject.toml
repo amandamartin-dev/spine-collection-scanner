@@ -1,0 +1,10 @@
+[project]
+name = "spine-collection-scanner"
+version = "0.1.0"
+description = "Process spine-based collection photos into structured records."
+requires-python = ">=3.10"
+dependencies = [
+    "opencv-python",
+    "openpyxl",
+    "pandas",
+]
